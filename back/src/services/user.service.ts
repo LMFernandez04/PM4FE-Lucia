@@ -51,3 +51,12 @@ export const loginUserService = async (
     throw new ClientError("Invalid password");
   }
 };
+
+export const getUserByIdService = async (id: number): Promise<User> => {
+  const user = await UserRepository.findOne({
+    where: { id },
+    relations: ["orders", "orders.products"],
+  });
+  if (!user) throw new Error("User not found");
+  return user;
+};

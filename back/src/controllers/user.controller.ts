@@ -3,6 +3,7 @@ import { catchedController } from "../utils/catchedController";
 import {
   loginUserService,
   registerUserService,
+  getUserByIdService,
 } from "../services/user.service";
 
 export const registerUser = catchedController(
@@ -27,4 +28,10 @@ export const login = catchedController(async (req: Request, res: Response) => {
     user: user.user,
     token: user.token,
   });
+});
+
+export const getUserData = catchedController(async (req: Request, res: Response) => {
+  const { userId } = req.body;
+  const user = await getUserByIdService(userId);
+  res.status(200).send(user);
 });
