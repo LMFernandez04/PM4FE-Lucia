@@ -27,9 +27,9 @@ export default function DashboardPage() {
 
     const fetchUserData = async () => {
       try {
-        const res = await fetch('http://localhost:3001/users/me', {
+        const res = await fetch('http://localhost:3000/users/me', {
           headers: {
-            Authorization: token,
+            Authorization: `Bearer ${token}`,
           },
         });
         if (res.ok) {

@@ -33,7 +33,7 @@ export default function LoginForm() {
     setMessage('');
 
     try {
-      const res = await fetch('http://localhost:3001/users/login', {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/users/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -44,6 +44,7 @@ export default function LoginForm() {
       if (res.ok) {
         const data = await res.json();
         localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
         setMessage('Login exitoso. Redirigiendo...');
         setTimeout(() => {
           router.push('/home');

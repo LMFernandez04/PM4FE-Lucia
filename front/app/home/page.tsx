@@ -11,7 +11,7 @@ export default function HomePage() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('http://localhost:3001/products');
+        const res = await fetch('http://localhost:3000/products');
         if (res.ok) {
           const data = await res.json();
           setProducts(data);

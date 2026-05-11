@@ -19,7 +19,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
 
     const fetchProduct = async () => {
       try {
-        const res = await fetch(`http://localhost:3001/products/${params.id}`);
+        const res = await fetch(`http://localhost:3000/products/${params.id}`);
         if (res.ok) {
           const data = await res.json();
           setProduct(data);

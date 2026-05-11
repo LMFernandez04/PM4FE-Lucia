@@ -14,6 +14,8 @@ interface CartItem {
 export default function CartPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
   const router = useRouter();
 
   useEffect(() => {
@@ -42,6 +44,48 @@ export default function CartPage() {
   }
 
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  const handleCheckout = async () => {
+    if (cart.length === 0) return;
+
+    setLoading(true);
+    setMessage('');
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+      router.push('/login');
+      return;
+    }
+
+    const productsToSend = cart.flatMap(item => Array(item.quantity).fill(item.id));
+
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/orders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ products: productsToSend }),
+      });
+
+      if (res.ok) {
+        localStorage.removeItem('cart');
+        setCart([]);
+        setMessage('Compra realizada exitosamente. Redirigiendo al dashboard...');
+        setTimeout(() => {
+          router.push('/dashboard');
+        }, 2000);
+      } else {
+        const errorData = await res.json();
+        setMessage(errorData.message || 'Error al procesar la compra');
+      }
+    } catch (error) {
+      setMessage('Error de conexión. Inténtalo de nuevo.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-brand-dark-bg px-6 py-10 text-brand-text-light">
@@ -75,10 +119,26 @@ export default function CartPage() {
             <p className="text-sm text-brand-text-muted">Total estimado</p>
             <p className="text-2xl font-semibold text-brand-cta">${total}</p>
           </div>
-          <Link href="/home" className="inline-flex items-center justify-center rounded-full bg-brand-primary px-5 py-3 text-sm font-semibold text-brand-text-light transition hover:bg-brand-secondary">
-            Volver al Home
-          </Link>
+          <div className="flex gap-4">
+            {cart.length > 0 && (
+              <button
+                onClick={handleCheckout}
+                disabled={loading}
+                className="inline-flex items-center justify-center rounded-full bg-brand-secondary px-5 py-3 text-sm font-semibold text-brand-text-light transition hover:bg-brand-primary disabled:opacity-50"
+              >
+                {loading ? 'Procesando...' : 'Finalizar Compra'}
+              </button>
+            )}
+            <Link href="/home" className="inline-flex items-center justify-center rounded-full bg-brand-primary px-5 py-3 text-sm font-semibold text-brand-text-light transition hover:bg-brand-secondary">
+              Volver al Home
+            </Link>
+          </div>
         </div>
+        {message && (
+          <p className={`mt-4 text-center text-sm ${message.includes('exitosamente') ? 'text-green-500' : 'text-red-500'}`}>
+            {message}
+          </p>
+        )}
       </main>
     </div>
   );

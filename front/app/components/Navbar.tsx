@@ -6,16 +6,26 @@ import { useRouter } from "next/navigation";
 
 export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState<{ name: string } | null>(null);
   const router = useRouter();
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    setIsLoggedIn(!!token);
+    const storedUser = localStorage.getItem('user');
+    if (token && storedUser) {
+      setIsLoggedIn(true);
+      setUser(JSON.parse(storedUser));
+    } else {
+      setIsLoggedIn(false);
+      setUser(null);
+    }
   }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setIsLoggedIn(false);
+    setUser(null);
     router.push('/');
   };
 
@@ -35,13 +45,15 @@ export default function Navbar() {
           <Link href="/dashboard" className="transition hover:text-brand-secondary">
             Dashboard
           </Link>
-          <Link href="/cart" className="transition hover:text-brand-secondary">
-            Carrito
-          </Link>
+          {isLoggedIn && (
+            <Link href="/cart" className="transition hover:text-brand-secondary">
+              Carrito
+            </Link>
+          )}
           {isLoggedIn ? (
             <>
               <Link href="/account" className="transition hover:text-brand-secondary">
-                Mi Account
+                {user ? user.name : 'Mi Account'}
               </Link>
               <button
                 onClick={handleLogout}
@@ -53,10 +65,10 @@ export default function Navbar() {
           ) : (
             <>
               <Link href="/login" className="transition hover:text-brand-secondary">
-                Login
+                Sign In
               </Link>
               <Link href="/register" className="transition hover:text-brand-secondary">
-                Registro
+                Sign Up
               </Link>
             </>
           )}
